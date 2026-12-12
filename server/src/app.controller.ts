@@ -9,7 +9,4 @@ export class AppController {
   getHello(): string {
     return this.appService.getHello();
   }
-  getDate(): string {
-    return this.appService.getDate();
-  }
 }
