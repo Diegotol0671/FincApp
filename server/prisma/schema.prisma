@@ -1,0 +1,202 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum Gender {
+  Masculino
+  Femenino
+  Otro
+  Prefiero_no_decirlo
+}
+
+model Gestor {
+  ID_Gestor         Int      @id @default(autoincrement())
+  Nombre_Completo   String
+  Correo            String   @unique
+  passwordHash      String
+  genero            Gender
+  Numero_Telefonico String?  @unique
+  Birthdate         DateTime
+
+  //Relaciones: Gestor crea Trabajador/Veterinario/Finanzas/Finca
+
+  Trabajador  Trabajador[]  @relation("GestorCreatesTrabajadores")
+  Veterinario Veterinario[] @relation("GestorCreatesVeterinarios")
+  Finanzas    Finanzas[]    @relation("GestorCreatesFinanzas")
+  Finca       Finca[]       @relation("GestorCreatesFinca")
+}
+
+model Finca {
+  ID_Finca    Int     @id @default(autoincrement())
+  Ubicacion   String
+  Hecateas    String
+  Colidancias String?
+  Descripcion String?
+
+  create Int
+  gestor Gestor @relation("GestorCreatesFinca", fields: [create], references: [ID_Gestor])
+}
+
+model Trabajador {
+  ID_Trabajador     Int     @id @default(autoincrement())
+  Nombre_Completo   String
+  Cedula            Int     @unique
+  Numero_Telefonico String? @unique
+  Correo            String  @unique
+  genero            Gender
+  passwordHash      String
+
+  create Int
+  gestor Gestor @relation("GestorCreatesTrabajadores", fields: [create], references: [ID_Gestor])
+
+  Animales   Animales[]
+  Inventario Inventario[]
+}
+
+model Veterinario {
+  ID_Veterinario    Int     @id @default(autoincrement())
+  Nombre_Completo   String
+  Cedula            String  @unique
+  Numero_Telefonico String? @unique
+  Correo            String  @unique
+  genero            Gender
+  passwordHash      String
+
+  create Int
+  gestor Gestor @relation("GestorCreatesVeterinarios", fields: [create], references: [ID_Gestor])
+
+  Animales   Animales[]
+  Inventario Inventario[]
+}
+
+model Finanzas {
+  ID_Finanzas       Int     @id @default(autoincrement())
+  Nombre_Completo   String
+  Cedula            String  @unique
+  Numero_Telefonico String? @unique
+  Correo            String  @unique
+  genero            Gender
+  passwordHash      String
+
+  create Int
+  gestor Gestor @relation("GestorCreatesFinanzas", fields: [create], references: [ID_Gestor])
+
+  Inventario Inventario[]
+  Muerto     Muerto[]
+  Vivo       Vivo[]
+}
+
+enum Raza {
+  Holstein
+  Jersey
+  Ayrshire
+  Guernsey
+  PardoSuizo
+  Angus
+  Hereford
+  Charolais
+  Limousin
+  Brahman
+  Chianina
+  Brangus
+  Nelore
+  Simmental
+  Fleckvieh
+  Normando
+  Beefmaster
+  Montbeliarde
+  Guzerat
+  Dexter
+}
+
+//Holstein / Friesian → la más conocida por su alta producción de leche.
+//Jersey → leche con alto contenido de grasa.
+//Ayrshire → buena producción y rusticidad.
+//Guernsey → leche rica en betacarotenos.
+//Pardo Suizo (Brown Swiss) → leche de excelente calidad para quesos.
+//Parda Alpina → adaptada a climas fríos.
+//Angus → carne muy apreciada por su marmoleo.
+//Hereford → carne de buena calidad y rusticidad.
+//Charolais → gran tamaño y rendimiento cárnico.
+//Limousin → carne magra y musculosa.
+//Brahman → resistente al calor, muy usada en zonas tropicales.
+//Chianina → una de las razas más grandes del mundo.
+//Brangus → cruce de Brahman y Angus.
+//Nelore → típica de Brasil, muy adaptada a climas cálidos.
+//Simmental → carne y leche en buena proporción.
+//Fleckvieh → variedad del Simmental, muy usada en Europa.
+//Normando → leche para quesos y carne de calidad.
+//Beefmaster → adaptada a climas difíciles, carne y leche.
+//Montbeliarde → leche para quesos y carne.
+//Guzerat → raza cebuina de doble propósito.
+//Dexter → raza pequeña, útil en sistemas familiares.
+
+enum geneVa {
+  Vaca
+  Toro
+}
+
+model Animales {
+  ID_Animales Int     @id @default(autoincrement())
+  Raza        Raza
+  genero      geneVa
+  Nombre      String?
+  Vacunas     Int
+  Edad        String
+  Parentesco  String
+  Peso        String
+  Leche       String?
+
+  // Relaciones
+  ID_Trabajador Int?
+  trabajador    Trabajador? @relation(fields: [ID_Trabajador], references: [ID_Trabajador])
+
+  ID_Veterinario Int?
+  veterinario    Veterinario? @relation(fields: [ID_Veterinario], references: [ID_Veterinario])
+}
+
+model Inventario {
+  ID_Inventario      Int    @id @default(autoincrement())
+  Alimeto_compra     String
+  Costo_alimento     String
+  medicinas          String
+  Costo_medicinas    String
+  Alimento_consumido String
+
+  ID_Trabajador Int?
+  trabajador    Trabajador? @relation(fields: [ID_Trabajador], references: [ID_Trabajador])
+
+  ID_Veterinario Int?
+  veterinario    Veterinario? @relation(fields: [ID_Veterinario], references: [ID_Veterinario])
+
+  ID_Finanzas Int?
+  Finanzas    Finanzas? @relation(fields: [ID_Finanzas], references: [ID_Finanzas])
+}
+
+model Muerto {
+  ID_Muerto   Int       @id @default(autoincrement())
+  Precio      String
+  ID_Animales Int
+  ID_Finanzas Int
+  Finanzas    Finanzas? @relation(fields: [ID_Finanzas], references: [ID_Finanzas])
+}
+
+model Vivo {
+  ID_Vivo     Int       @id @default(autoincrement())
+  Precio      String
+  ID_Animales Int
+  ID_Finanzas Int
+  Finanzas    Finanzas? @relation(fields: [ID_Finanzas], references: [ID_Finanzas])
+}
